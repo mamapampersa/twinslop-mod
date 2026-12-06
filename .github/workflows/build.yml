@@ -1,0 +1,30 @@
+
+name: Build Twinslop
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build mod
+        run: |
+          mkdir source
+          unzip -q twinslop-fabric-1.21.11-github-build.zip -d source
+          cd source
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twinslop-jar
+          path: source/build/libs/twinslop-1.0.0.jar
